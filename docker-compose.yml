@@ -1,0 +1,361 @@
+
+services:
+
+  # =========================
+  # PostgreSQL Databases
+  # =========================
+
+  customer-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: customer_db
+      POSTGRES_USER: ecommerce_user
+      POSTGRES_PASSWORD: ecommerce123
+    volumes:
+      - customer_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecommerce_user -d customer_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  inventory-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: inventory_db
+      POSTGRES_USER: ecommerce_user
+      POSTGRES_PASSWORD: ecommerce123
+    volumes:
+      - inventory_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecommerce_user -d inventory_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  order-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: order_db
+      POSTGRES_USER: ecommerce_user
+      POSTGRES_PASSWORD: ecommerce123
+    volumes:
+      - order_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecommerce_user -d order_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  payment-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: payment_db
+      POSTGRES_USER: ecommerce_user
+      POSTGRES_PASSWORD: ecommerce123
+    volumes:
+      - payment_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecommerce_user -d payment_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  shipping-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: shipping_db
+      POSTGRES_USER: ecommerce_user
+      POSTGRES_PASSWORD: ecommerce123
+    volumes:
+      - shipping_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecommerce_user -d shipping_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  notification-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: notification_db
+      POSTGRES_USER: ecommerce_user
+      POSTGRES_PASSWORD: ecommerce123
+    volumes:
+      - notification_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecommerce_user -d notification_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # =========================
+  # RabbitMQ
+  # =========================
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ecommerce
+      RABBITMQ_DEFAULT_PASS: ecommerce123
+    ports:
+      - "5673:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # =========================
+  # Customer Service
+  # =========================
+  customer-service:
+    build:
+      context: .
+      dockerfile: customer_service/Dockerfile
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8001"
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./customer_service:/app
+    environment:
+      DB_NAME: customer_db
+      DB_USER: ecommerce_user
+      DB_PASSWORD: ecommerce123
+      DB_HOST: customer-db
+    depends_on:
+      customer-db:
+        condition: service_healthy
+
+  # =========================
+  # Inventory Service
+  # =========================
+
+  inventory-service:
+    build:
+      context: .
+      dockerfile: inventory_service/Dockerfile
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8002"
+    ports:
+      - "8002:8002"
+    environment:
+      DB_NAME: inventory_db
+      DB_USER: ecommerce_user
+      DB_PASSWORD: ecommerce123
+      DB_HOST: inventory-db
+      SERVICE_TOKEN: ecommerce-internal-2026
+    depends_on:
+      inventory-db:
+        condition: service_healthy
+    
+
+  # =========================
+  # Order Service
+  # =========================
+
+  order-service:
+    build:
+      context: .
+      dockerfile: order_service/Dockerfile
+
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8003"
+
+    ports:
+      - "8003:8003"
+
+    environment:
+      DB_NAME: order_db
+      DB_USER: ecommerce_user
+      DB_PASSWORD: ecommerce123
+      DB_HOST: order-db
+      DB_PORT: 5432
+      SERVICE_TOKEN: ecommerce-internal-2026
+
+    depends_on:
+      order-db:
+        condition: service_healthy
+  # =========================
+  # Payment Service
+  # =========================
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: payment_service/Dockerfile
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8004"
+    ports:
+      - "8004:8004"
+    environment:
+      DB_NAME: payment_db
+      DB_USER: ecommerce_user
+      DB_PASSWORD: ecommerce123
+      DB_HOST: payment-db
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ecommerce
+      RABBITMQ_PASSWORD: ecommerce123
+    depends_on:
+      payment-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  # =========================
+  # Shipping Service
+  # =========================
+
+  shipping-service:
+    build:
+      context: .
+      dockerfile: shipping_service/Dockerfile
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8005"
+    ports:
+      - "8005:8005"
+    environment:
+      DB_NAME: shipping_db
+      DB_USER: ecommerce_user
+      DB_PASSWORD: ecommerce123
+      DB_HOST: shipping-db
+    depends_on:
+      shipping-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8005/api/shipments/')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # =========================
+  # Notification Service
+  # =========================
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: notification_service/Dockerfile
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8006"
+    ports:
+      - "8006:8006"
+    environment:
+      DB_NAME: notification_db
+      DB_USER: ecommerce_user
+      DB_PASSWORD: ecommerce123
+      DB_HOST: notification-db
+    depends_on:
+      notification-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8006/api/notifications/')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # =========================
+  # RabbitMQ Consumers
+  # =========================
+
+  shipping-consumer:
+    image: ecommerce-microservices-shipping
+    build:
+      context: .
+      dockerfile: shipping_service/Dockerfile
+    command: python -m api.consumer
+    environment:
+      DB_NAME: shipping_db
+      DB_USER: ecommerce_user
+      DB_PASSWORD: ecommerce123
+      DB_HOST: shipping-db
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ecommerce
+      RABBITMQ_PASSWORD: ecommerce123
+    depends_on:
+      shipping-service:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  notification-consumer:
+    image: ecommerce-microservices-notification
+    build:
+      context: .
+      dockerfile: notification_service/Dockerfile
+    command: python -m api.consumer
+    environment:
+      DB_NAME: notification_db
+      DB_USER: ecommerce_user
+      DB_PASSWORD: ecommerce123
+      DB_HOST: notification-db
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ecommerce
+      RABBITMQ_PASSWORD: ecommerce123
+    depends_on:
+      notification-service:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+# nginx service 
+
+  nginx-gateway:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+
+    depends_on:
+      - customer-service
+      - inventory-service
+      - order-service
+      - payment-service
+      - shipping-service
+      - notification-service
+
+    restart: unless-stopped
+#auh servcice 
+  auth-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: ecommerce_user
+      POSTGRES_PASSWORD: ecommerce123
+    volumes:
+      - auth_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecommerce_user -d auth_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  auth-service:
+    build:
+      context: .
+      dockerfile: auth_service/Dockerfile
+    environment:
+      DB_NAME: auth_db
+      DB_USER: ecommerce_user
+      DB_PASSWORD: ecommerce123
+      DB_HOST: auth-db
+      DB_PORT: 5432
+    depends_on:
+      auth-db:
+        condition: service_healthy
+    expose:
+      - "8007"
+    ports:
+      - "8007:8007"
+    restart: unless-stopped
+# =========================
+# Persistent Volumes
+# =========================
+
+volumes:
+  customer_data:
+  inventory_data:
+  order_data:
+  payment_data:
+  shipping_data:
+  notification_data:
+  auth_data:

@@ -1,0 +1,364 @@
+@orderUrl = http://localhost:8003/api/orders/
+@customerUrl =  http://localhost:8001/api/customers/
+@invitoryUrl = http://localhost:8002/api/products/
+### create product
+
+
+### create customer 
+POST {{customerUrl}}
+Content-Type: application/json
+
+{
+    "name": "amin",
+    "email": "amin@example.com",
+    "phone": "0550123456",
+    "address": "Constantine, Algeria",
+    "password": "amin2006"
+}
+
+### check all cusstomer 
+GET http://localhost:8001/api/customers/
+### create order
+POST {{orderUrl}}
+Content-Type: application/json
+
+{
+    "customer_id": 2,
+    "product_id": 1,
+    "quantity": 2,
+    "payment_method": "CARD"
+}
+
+
+
+
+
+@gatewayUrl = http://localhost:8080
+
+### Get Customers
+GET {{gatewayUrl}}/api/customers/
+
+### Get Products
+GET {{gatewayUrl}}/api/products/
+
+### Create Order
+POST {{gatewayUrl}}/api/orders/
+Content-Type: application/json
+
+{
+    "customer_id": 1,
+    "product_id": 1,
+    "quantity": 1,
+    "payment_method": "CARD"
+}
+
+
+
+# test auth 
+
+### 1. Register a new customer
+POST http://localhost:8080/auth/register/
+Content-Type: application/json
+
+{
+    "username": "assma",
+    "email": "assma@gmail.com",
+    "password": "assma2013"
+}
+
+###
+
+### 2. Login
+POST http://localhost:8080/auth/login/
+Content-Type: application/json
+
+{
+    "username": "daya",
+    "password": "daya123456"
+}
+
+###
+
+### 3. Access customers WITHOUT token
+GET http://localhost:8080/api/customers/
+
+###
+
+### 4. Access customers WITH token
+GET http://localhost:8080/api/customers/
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzkzNjE4ODk3LCJpYXQiOjE3OTM2MTcwOTcsImp0aSI6ImY2NTExZmI5YTc2YjQ5Yzg5Y2VjZTMxMjY3NWU2YjkzIiwidXNlcl9pZCI6Miwicm9sZSI6IkNVU1RPTUVSIiwidXNlcm5hbWUiOiJkYXlhIn0.Bgm34Rx0LKdLx1Ditldid7CK4b-KAy-mfHCUTFXfAfo
+
+###
+
+### 5. Refresh access token
+POST http://localhost:8080/auth/refresh/
+Content-Type: application/json
+
+{
+    "refresh": "YOUR_REFRESH_TOKEN_HERE"
+}
+
+
+
+
+
+### Customer Service
+GET http://localhost:8080/api/customers/
+Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+
+###
+
+### Inventory Service
+GET http://localhost:8080/api/products/
+Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+
+###
+
+### Order Service
+GET http://localhost:8080/api/orders/
+Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+
+###
+
+### Payment Service
+GET http://localhost:8080/api/payments/
+Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+
+###
+
+### Shipping Service
+GET http://localhost:8080/api/shipments/
+Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+
+###
+
+### Notification Service
+GET http://localhost:8080/api/notifications/
+Authorization: Bearer {{token}}
+
+
+
+#test real bey :
+GET http://localhost:8080/api/products/
+Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+
+
+
+### Create Order
+POST http://localhost:8080/api/orders/
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzkzNjE4ODk3LCJpYXQiOjE3OTM2MTcwOTcsImp0aSI6ImY2NTExZmI5YTc2YjQ5Yzg5Y2VjZTMxMjY3NWU2YjkzIiwidXNlcl9pZCI6Miwicm9sZSI6IkNVU1RPTUVSIiwidXNlcm5hbWUiOiJkYXlhIn0.Bgm34Rx0LKdLx1Ditldid7CK4b-KAy-mfHCUTFXfAfo
+Content-Type: application/json
+
+{
+    "customer_id": 1,
+    "product_id": 1,
+    "quantity": 2,
+    "payment_method": "CARD"
+}
+
+###
+GET http://localhost:8080/api/orders/
+Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+
+
+
+### Check Payments
+GET http://localhost:8080/api/payments/
+Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+
+###
+
+### Check Shipments
+GET http://localhost:8080/api/shipments/
+Authorization: Bearer {{{{token}}}}
+
+###
+
+### Check Notifications
+GET http://localhost:8080/api/notifications/
+Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+
+
+
+# try to delete a order 
+###
+# DELETE http://localhost:8080/api/orders/1/
+# Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzkzNjE4ODk3LCJpYXQiOjE3OTM2MTcwOTcsImp0aSI6ImY2NTExZmI5YTc2YjQ5Yzg5Y2VjZTMxMjY3NWU2YjkzIiwidXNlcl9pZCI6Miwicm9sZSI6IkNVU1RPTUVSIiwidXNlcm5hbWUiOiJkYXlhIn0.Bgm34Rx0LKdLx1Ditldid7CK4b-KAy-mfHCUTFXfAfo
+# Content-Type: application/json
+
+
+# ###
+# GET http://localhost:8080/api/orders/
+# Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzkzNjIxOTYyLCJpYXQiOjE3OTM2MjAxNjIsImp0aSI6Ijk2MmNiNGMxYjgxNTQxZGJhOGNlNTgzNzU4ODlhNDQwIiwidXNlcl9pZCI6Miwicm9sZSI6IkNVU1RPTUVSIiwidXNlcm5hbWUiOiJkYXlhIn0.kyvMq2q0OJY9oelHz53sfopZBF7xf3I20R_B2NuSi6c
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#nginx 
+### Test NGINX Health
+GET http://localhost:8080/health
+
+### Register a new user
+POST http://localhost:8080/auth/register/
+Content-Type: application/json
+
+{
+    "username": "testuser",
+    "email": "testuser@example.com",
+    "password": "testuser123"
+}
+
+### Login
+POST http://localhost:8080/auth/login/
+Content-Type: application/json
+
+{
+    "username": "testuser",
+    "password": "testuser123"
+}
+
+### Access Orders WITHOUT token
+GET http://localhost:8080/api/orders/
+
+### Access Orders WITH valid token
+GET http://localhost:8080/api/orders/
+Authorization: Bearer {{token}}
+
+
+
+### Refresh JWT
+POST http://localhost:8080/auth/refresh/
+Content-Type: application/json
+
+{
+    "refresh": "PASTE_YOUR_REFRESH_TOKEN_HERE"
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzk0MTY3NzQ4LCJpYXQiOjE3OTQxNjU5NDgsImp0aSI6ImQyYWY2MjU2OTMyMzRiZDM4ZDJkOTA3MmI2MmI2YmE4IiwidXNlcl9pZCI6NCwicm9sZSI6IkNVU1RPTUVSIiwidXNlcm5hbWUiOiJ0ZXN0dXNlciJ9.PSQgIWUn4IQZ0-Pzd4zD3MCE4nTnH34Ms0mc2S1jhdk
+### Create Order
+POST http://localhost:8080/api/orders/
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzk0MTY5MjUzLCJpYXQiOjE3OTQxNjc0NTMsImp0aSI6ImIyMmM3MzM1NjJkZTQxYjk5OWU2NzkwOWEzZGU5OTRjIiwidXNlcl9pZCI6NCwicm9sZSI6IkNVU1RPTUVSIiwidXNlcm5hbWUiOiJ0ZXN0dXNlciJ9.bvmLvL-GbhSBTiGmLK3jJRSQGJd9l7DNoU2SLq0H9TA
+Content-Type: application/json
+
+{
+    "customer_id": 1,
+    "product_id": 1,
+    "quantity": 1,
+    "payment_method": "CARD"
+}
+
+### create a product
+POST {{invitoryUrl}}
+Authorization:  bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzk0MTY5MjUzLCJpYXQiOjE3OTQxNjc0NTMsImp0aSI6ImIyMmM3MzM1NjJkZTQxYjk5OWU2NzkwOWEzZGU5OTRjIiwidXNlcl9pZCI6NCwicm9sZSI6IkNVU1RPTUVSIiwidXNlcm5hbWUiOiJ0ZXN0dXNlciJ9.bvmLvL-GbhSBTiGmLK3jJRSQGJd9l7DNoU2SLq0H9TA
+
+{
+    "name": "smart phone",
+    "description": "oneplus",
+    "price": "780000.00",
+    "stock": 102
+}
+
+### check the stock 
+### Check products and stock
+GET http://localhost:8080/api/products/
+Authorization: Bearer {{token}}
+
+
+### Update product stock
+PATCH http://localhost:8080/api/products/1/
+Authorization: Bearer {{token}}
+
+{
+    "stock": 20
+}
+
+@stafftoken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzk0MTY3OTc4LCJpYXQiOjE3OTQxNjYxNzgsImp0aSI6ImY0MWYyNjYzODQyYjQzMmJhNDhkNjEyOWIxNmUyNDY0IiwidXNlcl9pZCI6NSwicm9sZSI6IlNUQUZGIiwidXNlcm5hbWUiOiJzdGFmZjEifQ.tD7N3JVF3w1pDUC_xcAcP1PuYNU4JgM0SD4-2mXDpy0
+### Login STAFF
+POST http://localhost:8080/auth/login/
+Content-Type: application/json
+
+{
+    "username": "staff1",
+    "password": "StaffPass123!"
+}
+
+###update the stok using staff role
+PATCH http://localhost:8080/api/products/1/
+Authorization: Bearer {{stafftoken}}
+Content-Type: application/json
+
+{
+    "stock": 20
+}
+
+
+### Login ADMIN
+POST http://localhost:8080/auth/login/
+Content-Type: application/json
+
+{
+    "username": "amin",
+    "password": "amin2006"
+}
+### update using admin
+PATCH http://localhost:8080/api/products/1/
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzk0MTY4MDYxLCJpYXQiOjE3OTQxNjYyNjEsImp0aSI6IjQxOGM0NDc4M2ExMDRlOGJiZTI1NWZjZGEyZTI1YTg3IiwidXNlcl9pZCI6Niwicm9sZSI6IkFETUlOIiwidXNlcm5hbWUiOiJhZG1pbjEifQ.CyrlDiGkTe6w3gqwT8uQWXMnUPpm6QWYljv5sBnv1C8
+Content-Type: application/json
+
+{
+    "stock": 160
+}
+
+### Check products and stock
+GET http://localhost:8080/api/products/
+Authorization: Bearer {{stafftoken}}
+
+### staff orders
+GET http://localhost:8080/api/orders/
+Authorization: Bearer {{stafftoken}}
+
+@customtoken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzk0MTY5NzQ5LCJpYXQiOjE3OTQxNjc5NDksImp0aSI6IjUyOGQwM2MwMjViMzQ3ZDBiMzYxYmQxOTRmZWJkZTZhIiwidXNlcl9pZCI6NCwicm9sZSI6IkNVU1RPTUVSIiwidXNlcm5hbWUiOiJ0ZXN0dXNlciJ9.H0K5pXbi7vd8e3dEgW6k6kd0o1iu2FqA0Wz6j2w7KKE
+
+### Get Customers
+GET {{gatewayUrl}}/api/customers/
+Authorization: Bearer {{customtoken}}
+
+
+### Register a random user
+POST http://localhost:8080/auth/register/
+Content-Type: application/json
+
+{
+    "username": "alex_dev",
+    "email": "alex.dev@example.com",
+    "password": "SecurePass99!"
+}
