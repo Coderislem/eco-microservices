@@ -1,0 +1,99 @@
+{
+  "title": "Phase 6 - Microservices Observability",
+  "uid": "phase6-observability",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "type": "row",
+      "title": "1. System Overview",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }
+    },
+    {
+      "type": "stat",
+      "title": "Active Services (UP)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 1 },
+      "targets": [{ "expr": "count(up == 1)", "refId": "A" }]
+    },
+    {
+      "type": "stat",
+      "title": "Total Request Rate (req/s)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 1 },
+      "targets": [{ "expr": "sum(rate(http_requests_total[1m])) or vector(0)", "refId": "A" }]
+    },
+    {
+      "type": "stat",
+      "title": "Error Rate (%)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 1 },
+      "targets": [{ "expr": "((sum(rate(http_request_errors_total[1m])) / sum(rate(http_requests_total[1m]))) * 100) or vector(0)", "refId": "A" }]
+    },
+    {
+      "type": "stat",
+      "title": "Avg Response Time (s)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 1 },
+      "targets": [{ "expr": "(sum(rate(http_request_duration_seconds_sum[1m])) / sum(rate(http_request_duration_seconds_count[1m]))) or vector(0)", "refId": "A" }]
+    },
+    {
+      "type": "row",
+      "title": "2. Resilience Monitoring (Circuit Breakers & Retries)",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 }
+    },
+    {
+      "type": "stat",
+      "title": "Circuit Breaker State (0=CLOSED, 1=OPEN, 2=HALF_OPEN)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 5, "w": 12, "x": 0, "y": 6 },
+      "targets": [{ "expr": "circuit_breaker_state", "legendFormat": "{{service}}", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "CLOSED (0)", "color": "green" } } },
+            { "type": "value", "options": { "1": { "text": "OPEN (1)", "color": "red" } } },
+            { "type": "value", "options": { "2": { "text": "HALF_OPEN (2)", "color": "yellow" } } }
+          ]
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Retries, Breaker Opens & Rejected Requests",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 5, "w": 12, "x": 12, "y": 6 },
+      "targets": [
+        { "expr": "retry_attempts_total", "legendFormat": "Retries - {{service}}", "refId": "A" },
+        { "expr": "circuit_breaker_opened_total", "legendFormat": "Breaker Opens - {{service}}", "refId": "B" },
+        { "expr": "circuit_breaker_rejected_total", "legendFormat": "Rejected - {{service}}", "refId": "C" },
+        { "expr": "timeout_errors_total", "legendFormat": "Timeouts - {{service}}", "refId": "D" }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "3. Per-Service Metrics & 4. Business Metrics",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 11 }
+    },
+    {
+      "type": "timeseries",
+      "title": "Requests per Service",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 12 },
+      "targets": [{ "expr": "sum by (job) (http_requests_total)", "legendFormat": "{{job}}", "refId": "A" }]
+    },
+    {
+      "type": "stat",
+      "title": "Business KPIs (Orders & Revenue)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 12 },
+      "targets": [
+        { "expr": "orders_created_total", "legendFormat": "Orders Created", "refId": "A" },
+        { "expr": "orders_failed_total", "legendFormat": "Orders Failed / Fallback", "refId": "B" },
+        { "expr": "payment_amount_total", "legendFormat": "Total Revenue", "refId": "C" }
+      ]
+    }
+  ]
+}

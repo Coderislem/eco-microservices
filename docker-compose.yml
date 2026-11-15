@@ -1,4 +1,3 @@
-
 services:
 
   # =========================
@@ -110,6 +109,7 @@ services:
   # =========================
   # Customer Service
   # =========================
+
   customer-service:
     build:
       context: .
@@ -120,11 +120,12 @@ services:
     volumes:
       - ./customer_service:/app
     environment:
+      SERVICE_NAME: customer-service
       DB_NAME: customer_db
       DB_USER: ecommerce_user
       DB_PASSWORD: ecommerce123
       DB_HOST: customer-db
-      SERVICE_TOKEN: ecommerce-internal-2026  
+      SERVICE_TOKEN: ecommerce-internal-2026
     depends_on:
       customer-db:
         condition: service_healthy
@@ -141,6 +142,7 @@ services:
     ports:
       - "8002:8002"
     environment:
+      SERVICE_NAME: inventory-service
       DB_NAME: inventory_db
       DB_USER: ecommerce_user
       DB_PASSWORD: ecommerce123
@@ -149,7 +151,6 @@ services:
     depends_on:
       inventory-db:
         condition: service_healthy
-    
 
   # =========================
   # Order Service
@@ -159,23 +160,21 @@ services:
     build:
       context: .
       dockerfile: order_service/Dockerfile
-
     command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8003"
-
     ports:
       - "8003:8003"
-
     environment:
+      SERVICE_NAME: order-service
       DB_NAME: order_db
       DB_USER: ecommerce_user
       DB_PASSWORD: ecommerce123
       DB_HOST: order-db
       DB_PORT: 5432
       SERVICE_TOKEN: ecommerce-internal-2026
-
     depends_on:
       order-db:
         condition: service_healthy
+
   # =========================
   # Payment Service
   # =========================
@@ -188,6 +187,7 @@ services:
     ports:
       - "8004:8004"
     environment:
+      SERVICE_NAME: payment-service
       DB_NAME: payment_db
       DB_USER: ecommerce_user
       DB_PASSWORD: ecommerce123
@@ -213,6 +213,7 @@ services:
     ports:
       - "8005:8005"
     environment:
+      SERVICE_NAME: shipping-service
       DB_NAME: shipping_db
       DB_USER: ecommerce_user
       DB_PASSWORD: ecommerce123
@@ -239,6 +240,7 @@ services:
     ports:
       - "8006:8006"
     environment:
+      SERVICE_NAME: notification-service
       DB_NAME: notification_db
       DB_USER: ecommerce_user
       DB_PASSWORD: ecommerce123
@@ -264,6 +266,7 @@ services:
       dockerfile: shipping_service/Dockerfile
     command: python -m api.consumer
     environment:
+      SERVICE_NAME: shipping-consumer
       DB_NAME: shipping_db
       DB_USER: ecommerce_user
       DB_PASSWORD: ecommerce123
@@ -284,6 +287,7 @@ services:
       dockerfile: notification_service/Dockerfile
     command: python -m api.consumer
     environment:
+      SERVICE_NAME: notification-consumer
       DB_NAME: notification_db
       DB_USER: ecommerce_user
       DB_PASSWORD: ecommerce123
@@ -297,26 +301,30 @@ services:
       rabbitmq:
         condition: service_healthy
 
-# nginx service 
+  # =========================
+  # Nginx API Gateway
+  # =========================
 
   nginx-gateway:
     image: nginx:alpine
     ports:
       - "8080:80"
-
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-
     depends_on:
+      - auth-service
       - customer-service
       - inventory-service
       - order-service
       - payment-service
       - shipping-service
       - notification-service
-
     restart: unless-stopped
-#auh servcice 
+
+  # =========================
+  # Auth Service
+  # =========================
+
   auth-db:
     image: postgres:16
     environment:
@@ -330,11 +338,13 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
   auth-service:
     build:
       context: .
       dockerfile: auth_service/Dockerfile
     environment:
+      SERVICE_NAME: auth-service
       DB_NAME: auth_db
       DB_USER: ecommerce_user
       DB_PASSWORD: ecommerce123
@@ -348,6 +358,45 @@ services:
     ports:
       - "8007:8007"
     restart: unless-stopped
+    # =========================
+  # Monitoring (Prometheus & Grafana)
+  # =========================
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    depends_on:
+      - auth-service
+      - customer-service
+      - inventory-service
+      - order-service
+      - payment-service
+      - shipping-service
+      - notification-service
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
 # =========================
 # Persistent Volumes
 # =========================
@@ -360,3 +409,5 @@ volumes:
   shipping_data:
   notification_data:
   auth_data:
+  prometheus_data:
+  grafana_data:

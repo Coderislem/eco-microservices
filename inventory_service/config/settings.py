@@ -56,6 +56,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+
+    'config.observability.CorrelationIdMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -144,3 +146,34 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+LOGGING = {
+       'version': 1,
+       'disable_existing_loggers': False,
+       'formatters': {
+           'json': {
+               '()': 'config.observability.CustomJsonFormatter',
+               'format': (
+                   '%(timestamp)s %(service)s %(level)s %(correlationId)s'
+                   ' %(event_type)s %(message)s'
+               ),
+           },
+       },
+       'handlers': {
+           'console': {
+               'class': 'logging.StreamHandler',
+               'formatter': 'json',
+           },
+       },
+       'root': {
+           'handlers': ['console'],
+           'level': 'INFO',
+       },
+       'loggers': {
+           'django': {
+               'handlers': ['console'],
+               'level': 'INFO',
+               'propagate': False,
+           },
+       },
+   }

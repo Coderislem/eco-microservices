@@ -1,0 +1,81 @@
+### 1. Login with custom Correlation ID
+# @name login
+POST http://localhost:8080/auth/login/
+Content-Type: application/json
+X-Correlation-ID: test-123
+
+{
+    "username": "zino",
+    "password": "zino1234"
+}
+
+### 2. Create Order propagating the same Correlation ID
+POST http://localhost:8080/api/orders/
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.access}}
+X-Correlation-ID: test-123
+
+{
+    "customer_id": 1,
+    "product_id": 1,
+    "quantity": 1,
+    "payment_method": "CREDIT_CARD"
+}
+
+
+
+### 1. Login (Get JWT Token)
+# @name login
+POST http://localhost:8080/auth/login/
+Content-Type: application/json
+X-Correlation-ID: test-phase6
+
+{
+    "username": "zino",
+    "password": "zino1234"
+}
+
+### 2. Create Order (Normal Flow + Correlation ID Propagation)
+POST http://localhost:8080/api/orders/
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.access}}
+X-Correlation-ID: test-phase6
+
+{
+    "customer_id": 1,
+    "product_id": 1,
+    "quantity": 1,
+    "payment_method": "CREDIT_CARD"
+}
+
+### 3. Inspect Order Service Prometheus Metrics (/metrics)
+GET http://localhost:8003/metrics
+
+### 4. Inspect Payment Service Prometheus Metrics (/metrics)
+GET http://localhost:8004/metrics
+
+### 5. Test Circuit Breaker Trip (First stop payment-service in terminal)
+POST http://localhost:8080/api/orders/
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.access}}
+X-Correlation-ID: test-breaker-open
+
+{
+    "customer_id": 1,
+    "product_id": 1,
+    "quantity": 1,
+    "payment_method": "CREDIT_CARD"
+}
+
+### 6. Test Fail-Fast Rejection (Send immediately after #5 while breaker is OPEN)
+POST http://localhost:8080/api/orders/
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.access}}
+X-Correlation-ID: test-breaker-rejected
+
+{
+    "customer_id": 1,
+    "product_id": 1,
+    "quantity": 1,
+    "payment_method": "CREDIT_CARD"
+}
