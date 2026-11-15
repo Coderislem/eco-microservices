@@ -1,0 +1,41 @@
+POST http://localhost:8080/auth/login/
+Content-Type: application/json
+
+{
+    "username": "zino",
+    "password": "zino1234"
+}
+
+
+
+
+
+###
+
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzk0MjI5OTE5LCJpYXQiOjE3OTQyMjgxMTksImp0aSI6ImQ1ODA1M2Y5M2U0MTQ2ZWJiZmI4YzM0MWMzYjc0NGFkIiwidXNlcl9pZCI6MTAsInJvbGUiOiJDVVNUT01FUiIsInVzZXJuYW1lIjoiemlubyJ9.UDmGmDLF6gR7dNG48rFOMgB4U49CKh7Y0CsW5VerI8U
+###without token
+GET http://localhost:8080/api/customers/
+
+###with token
+GET http://localhost:8080/api/customers/
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzk0MTc0MDgyLCJpYXQiOjE3OTQxNzIyODIsImp0aSI6ImIwZjQ1ZWEzYTAwMDQ5NzJiZWVjZjVjZTFmOTAzYWU4IiwidXNlcl9pZCI6MTAsInJvbGUiOiJDVVNUT01FUiIsInVzZXJuYW1lIjoiemlubyJ9.X_-w6G6ola5Srehs4gZYt0JipxxkRY2SZGE6WgfJl6U
+
+
+
+
+
+###create order
+POST http://localhost:8080/api/orders/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "customer_id": 1,
+    "product_id": 1,
+    "quantity": 1,
+    "payment_method": "CARD"
+}
+
+### display orders
+GET  http://localhost:8080/api/orders/
+Authorization: Bearer {{token}}

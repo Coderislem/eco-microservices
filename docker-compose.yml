@@ -124,6 +124,7 @@ services:
       DB_USER: ecommerce_user
       DB_PASSWORD: ecommerce123
       DB_HOST: customer-db
+      SERVICE_TOKEN: ecommerce-internal-2026  
     depends_on:
       customer-db:
         condition: service_healthy

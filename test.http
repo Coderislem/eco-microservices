@@ -61,9 +61,9 @@ POST http://localhost:8080/auth/register/
 Content-Type: application/json
 
 {
-    "username": "assma",
-    "email": "assma@gmail.com",
-    "password": "assma2013"
+    "username": "abdelkader",
+    "email": "abdelkader@gmail.com",
+    "password": "abdelkader123"
 }
 
 ###
@@ -307,8 +307,8 @@ POST http://localhost:8080/auth/login/
 Content-Type: application/json
 
 {
-    "username": "staff1",
-    "password": "StaffPass123!"
+    "username": "abdelkader",
+    "password": "abdelkader1234"
 }
 
 ###update the stok using staff role
@@ -361,4 +361,33 @@ Content-Type: application/json
     "username": "alex_dev",
     "email": "alex.dev@example.com",
     "password": "SecurePass99!"
+}
+###
+POST http://localhost:8080/auth/register/
+Content-Type: application/json
+
+{
+    "username": "abdelkader",
+    "email": "abdelkader@gmail.com",
+    "password": "abdelkader123"
+}
+
+
+###
+POST http://localhost:8080/auth/register/
+Content-Type: application/json
+
+{
+    "username": "zino",
+    "email": "zino@gmail.com",
+    "password": "zino1234"
+}
+
+### Login ADMIN
+POST http://localhost:8080/auth/login/
+Content-Type: application/json
+
+{
+    "username": "zino",
+    "password": "zino1234"
 }

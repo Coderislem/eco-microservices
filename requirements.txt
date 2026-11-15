@@ -6,3 +6,6 @@ psycopg2-binary
 requests
 pika
 python-dotenv
+pybreaker
+tenacity
+slowapi
