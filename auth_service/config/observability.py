@@ -24,9 +24,6 @@ def get_correlation_id() -> str:
   return correlation_id_ctx.get()
 
 
-# ==========================================
-# Prometheus Metrics Definitions (Phase 6)
-# ==========================================
 
 # 1. Application Metrics (auto-updated by middleware)
 HTTP_REQUESTS_TOTAL = Counter(

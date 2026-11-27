@@ -1,0 +1,132 @@
+@gateway = http://localhost:8080
+@prometheus = http://localhost:9090
+
+### ============================================================================
+### 1. AUTHENTICATION & AUTOMATIC CORRELATION ID GENERATION
+### ============================================================================
+
+### 1A. Login WITHOUT X-Correlation-ID (Nginx auto-generates $request_id)
+# @name login
+POST {{gateway}}/auth/login/
+Content-Type: application/json
+
+{
+    "username": "zino",
+    "password": "zino1234"
+}
+
+### 1B. Login WITH Custom X-Correlation-ID (Nginx preserves & echoes it)
+POST {{gateway}}/auth/login/
+Content-Type: application/json
+# X-Correlation-ID: phase6-auth-check
+
+{
+    "username": "zino",
+    "password": "zino1234"
+}
+
+
+### ============================================================================
+### 2. NORMAL ORDER FLOW (DISTRIBUTED TRACING + BUSINESS METRICS)
+### ============================================================================
+
+### 2A. Create Order #1 (Traces across Nginx -> Auth -> Order -> Customer -> Inventory -> Payment)
+POST {{gateway}}/api/orders/
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzk1NDM2ODMzLCJpYXQiOjE3OTU0MzUwMzMsImp0aSI6IjExYjE1MTUzNTVlNjQyMTFiOTE5NDM5NmE0YTRjYzk3IiwidXNlcl9pZCI6MTAsInJvbGUiOiJDVVNUT01FUiIsInVzZXJuYW1lIjoiemlubyJ9.qRTwghGq7uMSknck_BNdaAXBxsGHW0CwQVz-XbNYbSM
+ X-Correlation-ID: phase6-sucess-88
+
+{
+    "customer_id": 1,
+    "product_id": 1,
+    "quantity": 1,
+    "payment_method": "CREDIT_CARD"
+}
+
+### 2B. Create Order #2 (Generates second data point for Grafana charts)
+POST {{gateway}}/api/orders/
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzk1NDM4OTc2LCJpYXQiOjE3OTU0MzcxNzYsImp0aSI6IjMxNmIxMDg4ODUzODRiODZiNTRjMjYwZGVhZDc4MjNmIiwidXNlcl9pZCI6MTAsInJvbGUiOiJDVVNUT01FUiIsInVzZXJuYW1lIjoiemlubyJ9.wIy5Ox6UB6tV0etZpJw68MdOJjl2XMexssZ1lCNDTHI
+X-Correlation-ID: phase6-success-777
+
+{
+    "customer_id": 1,
+    "product_id": 1,
+    "quantity": 1,
+    "payment_method": "CREDIT_CARD"
+}
+
+
+### ============================================================================
+### 3. ERROR METRICS VERIFICATION (4xx HTTP_REQUEST_ERRORS_TOTAL)
+### ============================================================================
+
+### 3A. Unauthorized Request (401 - increments http_request_errors_total on auth-service)
+GET {{gateway}}/api/orders/
+X-Correlation-ID: phase6-error-401
+
+### 3B. Non-Existent Customer (404 - increments http_request_errors_total)
+POST {{gateway}}/api/orders/
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.access}}
+X-Correlation-ID: phase6-error-404
+
+{
+    "customer_id": 99999,
+    "product_id": 1,
+    "quantity": 1,
+    "payment_method": "CREDIT_CARD"
+}
+
+
+### ============================================================================
+### 4. CIRCUIT BREAKER & RETRY FAILURE SCENARIO
+### Run in terminal BEFORE sending 4A: docker compose stop payment-service
+### Run in terminal AFTER sending 4B:  docker compose start payment-service && docker compose restart nginx-gateway
+### ============================================================================
+
+### 4A. Trip Payment Circuit Breaker (Retries 3x -> Opens Breaker -> Rollback -> 503)
+POST {{gateway}}/api/orders/
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.access}}
+X-Correlation-ID: phase6-breaker-trip
+
+{
+    "customer_id": 1,
+    "product_id": 1,
+    "quantity": 1,
+    "payment_method": "CREDIT_CARD"
+}
+
+### 4B. Fail-Fast Rejection (Send immediately after 4A -> Rejected in <5ms while OPEN)
+POST {{gateway}}/api/orders/
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.access}}
+X-Correlation-ID: phase6-breaker-fastfail
+
+{
+    "customer_id": 1,
+    "product_id": 1,
+    "quantity": 1,
+    "payment_method": "CREDIT_CARD"
+}
+
+
+### ============================================================================
+### 5. DIRECT /METRICS & PROMETHEUS API VERIFICATION
+### ============================================================================
+
+### 5A. Order Service Raw Prometheus Metrics
+GET http://localhost:8003/metrics
+
+### 5B. Payment Service Raw Prometheus Metrics
+GET http://localhost:8004/metrics
+
+### 5C. Auth Service Raw Prometheus Metrics
+GET http://localhost:8007/metrics
+
+### 5D. Check Prometheus Scrape Targets via API (Verify all 8 are "up")
+GET {{prometheus}}/api/v1/targets
+
+### 5E. Check Prometheus Loaded Alert Rules via API (Verify all 5 rules)
+GET {{prometheus}}/api/v1/rules
