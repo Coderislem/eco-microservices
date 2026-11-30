@@ -1,0 +1,33 @@
+@gateway = http://localhost:8080
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzk2MDM5Mjg4LCJpYXQiOjE3OTYwMzc0ODgsImp0aSI6IjVlMDg0NWYwZWQ3MjRmNTdiNjI4ZGJjMzA2NjBjYWJjIiwidXNlcl9pZCI6MSwicm9sZSI6IkNVU1RPTUVSIiwidXNlcm5hbWUiOiJpc2xhbSJ9._QcXZHOAAoQ7pAm5XQcgytsTf2wNIbkeKw1BZ47kjCc
+
+### T1: فحص صحة بوابة الدخول (API Gateway Health)
+GET {{gateway}}/health
+
+### register 
+### إنشاء حساب مستخدم جديد في قاعدة بيانات Kubernetes
+POST {{gateway}}/auth/register/
+Content-Type: application/json
+
+{
+  "username": "islam",
+  "email": "islam@example.com",
+  "password": "Password123!"
+}
+### T1b: تسجيل الدخول للحصول على التوكن (JWT Token)
+POST {{gateway}}/auth/login/
+Content-Type: application/json
+
+{
+    "username": "islam",
+    "password": "Password123!"
+}
+
+### T2: send request 4 time 
+# 
+GET {{gateway}}/customers/
+Authorization: Bearer {{token}}
+
+### T2b: اختبار خدمة الطلبات وتوزيع الحمل عليها
+GET {{gateway}}/orders/
+Authorization: Bearer {{token}}

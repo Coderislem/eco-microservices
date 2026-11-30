@@ -25,16 +25,7 @@ SECRET_KEY = 'django-insecure--_+m2cqho0f$+7#tf04ue04u^p7pozm_9f3#ib+$04sic0-0+7
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = [
-      'localhost',
-    '127.0.0.1',
-    'customer-service',
-    'inventory-service',
-    'order-service',
-    'payment-service',
-    'shipping-service',
-    'notification-service',
-]
+ALLOWED_HOSTS = ['*']
 
 REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [

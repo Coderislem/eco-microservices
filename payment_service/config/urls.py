@@ -16,10 +16,14 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from config.observability import metrics_view
+from config.observability import metrics_view, health_view, ready_view
 urlpatterns = [
     path('metrics', metrics_view),
     path('metrics/', metrics_view),
+    path('health', health_view),
+    path('health/', health_view),
+    path('ready', ready_view),
+    path('ready/', ready_view),
     path('admin/', admin.site.urls),
     path('api/', include('api.urls')),
 ]

@@ -114,6 +114,22 @@ class PrometheusBreakerListener(pybreaker.CircuitBreakerListener):
       CIRCUIT_BREAKER_OPENED_TOTAL.labels(service=cb.name).inc()
 
 
+def health_view(request):
+  from django.http import JsonResponse
+  return JsonResponse({"status": "alive", "service": os.getenv("SERVICE_NAME", "unknown")}, status=200)
+
+
+def ready_view(request):
+  from django.db import connections
+  from django.http import JsonResponse
+  try:
+    with connections["default"].cursor() as cursor:
+      cursor.execute("SELECT 1")
+    return JsonResponse({"status": "ready", "service": os.getenv("SERVICE_NAME", "unknown")}, status=200)
+  except Exception as exc:
+    return JsonResponse({"status": "not_ready", "error": str(exc)}, status=503)
+
+
 def metrics_view(request):
   """Exposes /metrics in Prometheus text format."""
   return HttpResponse(generate_latest(), content_type=CONTENT_TYPE_LATEST)
@@ -145,7 +161,7 @@ class CorrelationIdMiddleware:
 
   def __call__(self, request):
     # Skip self-scraping noise on /metrics
-    if request.path.rstrip('/') == '/metrics':
+    if request.path.rstrip('/') in ('/metrics', '/health', '/ready'):
       return self.get_response(request)
 
     cid = request.headers.get('X-Correlation-ID') or str(uuid.uuid4())
@@ -195,5 +211,6 @@ class CorrelationIdMiddleware:
     )
 
     response['X-Correlation-ID'] = cid
+    response['X-Pod-Name'] = os.getenv('POD_NAME', os.getenv('HOSTNAME', 'local'))
     correlation_id_ctx.reset(token)
     return response

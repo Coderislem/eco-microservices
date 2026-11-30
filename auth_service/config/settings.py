@@ -25,12 +25,7 @@ SECRET_KEY = 'django-insecure-^)06)5-&uauhm((2h-5#8s_edf4rw@v+4jm$lbsg!6u4&h^gn^
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = [
-    'localhost',
-    '127.0.0.1',
-    'auth-service',
-    'nginx-gateway',
-]
+ALLOWED_HOSTS = ['*']
 
 
 AUTH_USER_MODEL = 'api.User'
